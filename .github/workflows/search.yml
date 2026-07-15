@@ -1,0 +1,32 @@
+name: pow-search
+
+on:
+  workflow_dispatch:
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: install deps
+        run: sudo apt-get update && sudo apt-get install -y libssl-dev
+
+      - name: build
+        run: gcc -O3 -march=native pow.c -o pow -lssl -lcrypto -lpthread
+
+      - name: run search (2 threads, seed = matrix index)
+        run: |
+          nproc
+          ./pow 2 ${{ matrix.idx }} | tee result.txt
+
+      - name: write summary
+        if: always()
+        run: |
+          echo "### job idx=${{ matrix.idx }} result" >> $GITHUB_STEP_SUMMARY
+          cat result.txt >> $GITHUB_STEP_SUMMARY
